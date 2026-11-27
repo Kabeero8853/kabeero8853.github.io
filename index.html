@@ -59,86 +59,40 @@
       <div class="map-stage style-clay moving" id="mapStage">
         <img class="map-img" src="assets/office-map.jpg" width="1402" height="1122" alt="따뜻한 우드톤의 클레이 오피스 — 왼쪽 대회의실, 가운데 지휘실, 오른쪽 아래 라운지" loading="eager" decoding="async">
 
-        <svg class="map-svg" viewBox="0 0 800 600" role="img" aria-label="비서실 평면도 — 대회의실, 지휘실, 라운지">
-          <defs>
-            <linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#FAF0DE"/><stop offset="1" stop-color="#F1DFC4"/>
-            </linearGradient>
-            <linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#D3A876"/><stop offset="1" stop-color="#BE8D5B"/>
-            </linearGradient>
-            <linearGradient id="sofaG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#F3E3CB"/><stop offset="1" stop-color="#E6CDA9"/>
-            </linearGradient>
-          </defs>
+        <div class="map-flat">
+          <button class="flat-room flat-command" type="button" data-room="command">
+            <span class="flat-top">
+              <span class="flat-badge">👑 지휘실</span>
+              <span class="flat-on">ON 5명</span>
+            </span>
+            <span class="flat-scene">
+              <span class="flat-desk" aria-hidden="true"></span>
+              <span class="flat-char">🩷</span>
+              <span class="flat-ghost">🛍️</span>
+              <span class="flat-ghost g2">🎁</span>
+            </span>
+            <span class="flat-name">자비스가 여기서 일을 지휘해요</span>
+          </button>
 
-          <rect x="0" y="0" width="800" height="600" fill="url(#bgG)"/>
-          <rect x="18" y="18" width="764" height="564" rx="54" fill="#FBF3E4" stroke="#DCC2A0" stroke-width="7"/>
+          <span class="flat-row">
+            <button class="flat-room flat-meeting" type="button" data-room="meeting">
+              <span class="flat-emoji">🏛️</span>
+              <strong>대회의실</strong>
+              <small>ON 2명 · 큰일 정하기</small>
+            </button>
+            <button class="flat-room flat-lounge" type="button" data-room="lounge">
+              <span class="flat-emoji">☕</span>
+              <strong>라운지</strong>
+              <small>ON 3명 · 쉬어가기</small>
+            </button>
+          </span>
 
-          <!-- 대회의실 -->
-          <rect x="44" y="150" width="272" height="266" rx="26" fill="#F7E9D2" stroke="#E0C7A3" stroke-width="4"/>
-          <rect x="96" y="238" width="170" height="76" rx="16" fill="url(#woodG)"/>
-          <rect x="128" y="252" width="106" height="48" rx="8" fill="#E7C79B" opacity=".55"/>
-          <g fill="#E9D2B2">
-            <rect x="108" y="196" width="34" height="26" rx="9"/><rect x="160" y="196" width="34" height="26" rx="9"/><rect x="212" y="196" width="34" height="26" rx="9"/>
-            <rect x="108" y="330" width="34" height="26" rx="9"/><rect x="160" y="330" width="34" height="26" rx="9"/><rect x="212" y="330" width="34" height="26" rx="9"/>
-            <rect x="58" y="238" width="26" height="34" rx="9"/><rect x="58" y="290" width="26" height="34" rx="9"/>
-            <rect x="278" y="238" width="26" height="34" rx="9"/><rect x="278" y="290" width="26" height="34" rx="9"/>
-          </g>
-          <circle cx="92" cy="182" r="16" fill="#B9D3A8"/>
-          <circle cx="270" cy="182" r="14" fill="#C7DCB4"/>
-
-          <!-- 지휘실 -->
-          <rect x="352" y="50" width="248" height="196" rx="26" fill="#FAEEDB" stroke="#E0C7A3" stroke-width="4"/>
-          <rect x="384" y="140" width="188" height="52" rx="12" fill="url(#woodG)"/>
-          <rect x="512" y="126" width="44" height="32" rx="6" fill="#8C7A66"/>
-          <g class="char char-jarvis">
-            <circle cx="438" cy="108" r="30" fill="#F8C9D4"/>
-            <circle cx="429" cy="104" r="4" fill="#7A4A55"/>
-            <circle cx="447" cy="104" r="4" fill="#7A4A55"/>
-            <path d="M430 118 q8 7 16 0" stroke="#7A4A55" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <text x="438" y="80" text-anchor="middle" font-size="26">👑</text>
-          </g>
-          <rect x="368" y="206" width="60" height="10" rx="5" fill="#E7D2B4"/>
-          <circle cx="560" cy="210" r="14" fill="#C9DCC0"/>
-
-          <!-- 공용 책상 -->
-          <g>
-            <rect x="352" y="300" width="166" height="46" rx="12" fill="url(#woodG)"/>
-            <rect x="398" y="286" width="42" height="26" rx="5" fill="#8C7A66"/>
-            <circle cx="492" cy="322" r="15" fill="#FBE3E8" class="char char-trial"/>
-
-            <rect x="548" y="300" width="180" height="46" rx="12" fill="url(#woodG)"/>
-            <rect x="596" y="286" width="42" height="26" rx="5" fill="#8C7A66"/>
-            <circle cx="690" cy="322" r="15" fill="#FCEBD2" class="char char-gift"/>
-
-            <rect x="352" y="386" width="166" height="46" rx="12" fill="url(#woodG)"/>
-            <rect x="398" y="372" width="42" height="26" rx="5" fill="#8C7A66"/>
-            <circle cx="492" cy="408" r="15" fill="#DCEBE2" class="char char-cal"/>
-          </g>
-
-          <!-- 창문 / 화분 -->
-          <rect x="628" y="52" width="126" height="70" rx="10" fill="#DCEBF5" stroke="#C6D9E6" stroke-width="4"/>
-          <path d="M691 52 v70 M628 87 h126" stroke="#C6D9E6" stroke-width="4"/>
-          <circle cx="600" cy="70" r="15" fill="#B9D3A8"/>
-
-          <!-- 라운지 -->
-          <rect x="490" y="386" width="248" height="160" rx="26" fill="#F8EAD4" stroke="#E0C7A3" stroke-width="4"/>
-          <ellipse cx="614" cy="492" rx="96" ry="42" fill="#EFD9BB"/>
-          <rect x="520" y="398" width="188" height="54" rx="24" fill="url(#sofaG)" stroke="#DCC0A0" stroke-width="3"/>
-          <ellipse cx="614" cy="486" rx="34" ry="15" fill="#E3C9A4"/>
-          <text x="548" y="470" text-anchor="middle" font-size="26" class="char char-cat">🐱</text>
-          <text x="614" y="470" text-anchor="middle" font-size="26" class="char char-sheep">🐑</text>
-          <text x="680" y="470" text-anchor="middle" font-size="26" class="char char-rabbit">🐰</text>
-          <circle cx="712" cy="522" r="10" fill="#F6D9A8"/>
-          <circle cx="516" cy="522" r="10" fill="#F6D9A8"/>
-        </svg>
-
-        <div class="floaters" aria-hidden="true">
-          <span class="floater f-jarvis">🩷</span>
-          <span class="floater f-trial">🛍️</span>
-          <span class="floater f-gift">🎁</span>
-          <span class="floater f-cal">📅</span>
+          <span class="flat-deskrow">
+            <span class="mini">🛍️ 체험단</span>
+            <span class="mini">🎁 경품</span>
+            <span class="mini">📅 일정</span>
+            <span class="mini">⭐ 리뷰</span>
+          </span>
         </div>
 
         <button class="room-label l-meeting" type="button" data-room="meeting">🏛️ 대회의실</button>

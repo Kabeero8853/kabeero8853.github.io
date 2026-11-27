@@ -8,12 +8,12 @@
 /* ───────── 기본 데이터 ───────── */
 
 const SENDERS = [
-  { id: 'yabes',  name: '야베스',    emoji: '👑', role: '대장님',   me: true },
-  { id: 'jarvis', name: '자비스',    emoji: 'ㅈ', role: '메인 비서' },
-  { id: 'trial',  name: '체험단비서', emoji: '🛍️', role: '체험단' },
-  { id: 'gift',   name: '경품비서',   emoji: '🎁', role: '경품' },
-  { id: 'cal',    name: '일정비서',   emoji: '📅', role: '일정' },
-  { id: 'review', name: '리뷰비서',   emoji: '⭐', role: '리뷰' }
+  { id: 'yabes',  name: '야베스',    short: '야베스', emoji: '👑', role: '대장님',   me: true },
+  { id: 'jarvis', name: '자비스',    short: '자비스', emoji: 'ㅈ', role: '메인 비서' },
+  { id: 'trial',  name: '체험단비서', short: '체험단', emoji: '🛍️', role: '체험단' },
+  { id: 'gift',   name: '경품비서',   short: '경품',   emoji: '🎁', role: '경품' },
+  { id: 'cal',    name: '일정비서',   short: '일정',   emoji: '📅', role: '일정' },
+  { id: 'review', name: '리뷰비서',   short: '리뷰',   emoji: '⭐', role: '리뷰' }
 ];
 
 const SENDER_BY_ID = SENDERS.reduce((acc, s) => { acc[s.id] = s; return acc; }, {});
@@ -239,7 +239,7 @@ function renderSenders() {
     b.type = 'button';
     b.className = 'sender-chip' + (s.id === state.ui.sender ? ' active' : '');
     b.dataset.sender = s.id;
-    b.textContent = s.emoji + ' ' + s.name;
+    b.textContent = s.emoji + ' ' + (s.short || s.name);
     box.appendChild(b);
   });
 
@@ -697,8 +697,8 @@ function bind() {
   $$('.seg-btn').forEach(b => b.addEventListener('click', () => setStyle(b.dataset.style)));
   $('#motionBtn').addEventListener('click', toggleMotion);
 
-  // 방 라벨 / 방 카드
-  $$('.room-label, .room-card').forEach(el => {
+  // 방 라벨 / 방 카드 / 평면도 방
+  $$('.room-label, .room-card, .flat-room').forEach(el => {
     el.addEventListener('click', () => goRoom(el.dataset.room));
   });
 
