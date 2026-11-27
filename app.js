@@ -38,7 +38,7 @@ const STAFF = [
 ];
 
 const SEED_TASKS = [
-  { id: 't1', title: '체험단 5개 사 순회 신청', meta: '매일 오전·저녁', done: false,
+  { id: 't1', title: '체험단 5개사 순회 신청', meta: '매일 오전·저녁', done: false,
     tags: ['CJ온스타일', '롯데ON', '무신사', '11번가', '카카오'] },
   { id: 't2', title: '경품 3곳 매일 응모', meta: '매일 14:30', done: false,
     tags: ['핫딜헌터', '딸깍경품소식', '공공기관'] },
