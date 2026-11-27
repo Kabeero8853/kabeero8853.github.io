@@ -339,8 +339,10 @@ main { flex: 1; }
   border: 1px solid #E7D5BA;
   box-shadow: var(--shadow-md);
   background: #F7EBD8;
-  line-height: 0;
+  line-height: 1.4;
 }
+
+.map-img { line-height: 0; }
 
 .map-img {
   display: block;
