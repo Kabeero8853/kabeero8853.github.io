@@ -542,20 +542,22 @@ main { flex: 1; }
 .l-lounge  { left: 68%; top: 86%; }
 
 /* 움직이는 표시들 */
-.map-stage.moving .room-label {
+.room-label .lbl { display: inline-block; }
+
+.map-stage.moving .room-label .lbl {
   animation: labelFloat 3.6s ease-in-out infinite;
 }
 
-.map-stage.moving .l-command { animation-delay: .2s; }
-.map-stage.moving .l-meeting { animation-delay: 1.1s; }
-.map-stage.moving .l-lounge  { animation-delay: 2s; }
+.map-stage.moving .l-command .lbl { animation-delay: .2s; }
+.map-stage.moving .l-meeting .lbl { animation-delay: 1.1s; }
+.map-stage.moving .l-lounge .lbl  { animation-delay: 2s; }
 
 .map-stage.moving .flat-char { animation: bob 3.1s ease-in-out infinite; }
 .map-stage.moving .flat-ghost { animation: bob 3.1s ease-in-out infinite; animation-delay: .9s; }
 
 @keyframes labelFloat {
-  0%, 100% { transform: translate(-50%, -50%); }
-  50%      { transform: translate(-50%, calc(-50% - 4px)); }
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
 }
 
 @keyframes bob {
