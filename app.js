@@ -19,7 +19,8 @@ const SENDERS = [
   { id: 'mom',    name: '엄마',      short: '엄마',   emoji: '🌷', role: '가족',     human: true },
   { id: 'dad',    name: '아빠',      short: '아빠',   emoji: '🌳', role: '가족',     human: true },
   { id: 'bro',    name: '동생',      short: '동생',   emoji: '🐣', role: '가족',     human: true },
-  { id: 'jarvis', name: '자비스',    short: '자비스', emoji: 'ㅈ', role: '메인 비서' },
+  { id: 'jarvis', name: '자비스',    short: '자비스', emoji: '🤵', role: '메인 비서',
+    avatar: 'assets/jarvis-avatar.jpg' },
   { id: 'trial',  name: '체험단비서', short: '체험단', emoji: '🛍️', role: '체험단' },
   { id: 'gift',   name: '경품비서',   short: '경품',   emoji: '🎁', role: '경품' },
   { id: 'cal',    name: '일정비서',   short: '일정',   emoji: '📅', role: '일정' },
@@ -27,6 +28,25 @@ const SENDERS = [
 ];
 
 const SENDER_BY_ID = SENDERS.reduce((acc, s) => { acc[s.id] = s; return acc; }, {});
+
+/* 프로필 사진을 쓰는 비서 — 초성·이모지 글자 대신 이 이미지가 원형 칸에 들어갑니다. */
+const AVATARS = SENDERS.reduce((acc, s) => { if (s.avatar) acc[s.id] = s.avatar; return acc; }, {});
+
+function paintAvatar(el, id, emoji) {
+  const src = AVATARS[id];
+  el.textContent = '';
+  if (src) {
+    el.classList.add('has-img');
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    img.decoding = 'async';
+    img.loading = 'lazy';
+    el.appendChild(img);
+  } else {
+    el.textContent = emoji || '';
+  }
+}
 
 const ROOMS = {
   meeting: { name: '대회의실', emoji: '🏛️', on: 2 },
@@ -47,7 +67,8 @@ const STAFF = [
     id: 'bro',  name: '동생', emoji: '🐣', role: '가족', state: '대기 중', cls: '',
     note: '가족 대화방에서 이야기하고, 궁금한 건 자비스에게 물어봐요.'
   },
-  { id: 'jarvis', name: '자비스',     emoji: 'ㅈ', role: '메인 비서', state: '대기 중', cls: '',
+  { id: 'jarvis', name: '자비스',     emoji: '🤵', role: '메인 비서', state: '대기 중', cls: '',
+    avatar: 'assets/jarvis-avatar.jpg',
     note: '일 지휘 · 보고 · 일정 관리. 비서실 전체를 봐요.' },
   { id: 'trial',  name: '체험단비서', emoji: '🛍️', role: '체험단', state: '작업 중', cls: 'busy',
     note: '5개 사 공고를 훑고 조건 맞는 것만 신청해요.' },
@@ -263,7 +284,22 @@ function renderSenders() {
     b.type = 'button';
     b.className = 'sender-chip' + (s.id === state.ui.sender ? ' active' : '');
     b.dataset.sender = s.id;
-    b.textContent = s.emoji + ' ' + (s.short || s.name);
+    const src = AVATARS[s.id];
+    if (src) {
+      b.classList.add('has-avatar');
+      const img = document.createElement('img');
+      img.className = 'chip-avatar';
+      img.src = src;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      b.appendChild(img);
+      const label = document.createElement('span');
+      label.textContent = s.short || s.name;
+      b.appendChild(label);
+    } else {
+      b.textContent = s.emoji + ' ' + (s.short || s.name);
+    }
     box.appendChild(b);
   });
 
@@ -279,8 +315,23 @@ function renderSenders() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'mention-chip';
-    b.textContent = '@' + s.name;
     b.dataset.mention = '@' + s.name;
+    const src = AVATARS[s.id];
+    if (src) {
+      b.classList.add('has-avatar');
+      const img = document.createElement('img');
+      img.className = 'chip-avatar';
+      img.src = src;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      b.appendChild(img);
+      const label = document.createElement('span');
+      label.textContent = '@' + s.name;
+      b.appendChild(label);
+    } else {
+      b.textContent = '@' + s.name;
+    }
     mBox.appendChild(b);
   });
 }
@@ -294,7 +345,7 @@ function messageEl(m) {
   const sender = SENDER_BY_ID[m.sender] || { emoji: '🙂', name: m.name || '알 수 없음', role: '' };
   const av = document.createElement('div');
   av.className = 'avatar a-' + (m.sender || 'unknown');
-  av.textContent = sender.emoji;
+  paintAvatar(av, m.sender, sender.emoji);
 
   const body = document.createElement('div');
   body.className = 'msg-body';
@@ -660,7 +711,7 @@ function renderStaff() {
 
     const av = document.createElement('span');
     av.className = 'staff-avatar' + (s.id === 'jarvis' ? ' main' : '');
-    av.textContent = s.emoji;
+    paintAvatar(av, s.id, s.emoji);
 
     const body = document.createElement('span');
     body.className = 'staff-body';
