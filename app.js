@@ -10,6 +10,10 @@
 /* 가족 비서실이 함께 쓰는 기본 DB — 링크만 열면 자동으로 연결됩니다. */
 const DEFAULT_DB_URL = 'https://jarvis-family-office-default-rtdb.asia-southeast1.firebasedatabase.app';
 
+/* DB 안의 비밀 경로 — 이 경로만 규칙이 열려 있고 /office 같은 옛 경로는 막혀 있습니다. */
+const DB_ROOT = '/office_fam_7x9k2m4p8q';
+const PRESENCE_ROOT = '/presence_fam_7x9k2m4p8q';
+
 const SENDERS = [
   { id: 'yabes',  name: '야베스',    short: '야베스', emoji: '👑', role: '대장님',   human: true },
   { id: 'mom',    name: '엄마',      short: '엄마',   emoji: '🌷', role: '가족',     human: true },
@@ -368,7 +372,7 @@ async function sendMessage(text) {
   }
 
   try {
-    const res = await fbFetch('/office/rooms/' + room + '.json', {
+    const res = await fbFetch(DB_ROOT + '/rooms/' + room + '.json', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(msg)
@@ -430,7 +434,7 @@ async function checkDb(base) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 14000);
   try {
-    const res = await fetch(base + '/office/ping.json', {
+    const res = await fetch(base + DB_ROOT + '/ping.json', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ts: Date.now() }),
@@ -508,7 +512,7 @@ function startPolling(room) {
 function startLive(room) {
   stopLive();
   if (!dbBase()) return;
-  const url = dbBase() + '/office/rooms/' + room + '.json';
+  const url = dbBase() + DB_ROOT + '/rooms/' + room + '.json';
   try {
     if (typeof EventSource === 'undefined') { startPolling(room); return; }
     es = new EventSource(url);
@@ -574,7 +578,7 @@ function mergeServer(room, data) {
 async function fetchRoom(room) {
   if (!dbBase()) return;
   try {
-    const res = await fbFetch('/office/rooms/' + room + '.json');
+    const res = await fbFetch(DB_ROOT + '/rooms/' + room + '.json');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     if (room !== state.ui.room) return;
@@ -891,6 +895,120 @@ function bind() {
   });
 }
 
+/* ───────── 입장 잠금 ───────── */
+
+/* 화면에는 암호 평문 대신 SHA-256 해시만 둔다. (salt + 암호) */
+const GATE_KEY = 'jarvisOffice.gate.v1';
+const GATE_SALT = 'jfo-gate-v1:';
+const GATE_HASH = 'fe0b6a435d455471b2515f29bea92d3b45767edb7e96457a0350941cf8ed9e33';
+
+/* SHA-256 (파일:// 이나 crypto.subtle 없는 환경에서도 검증되도록 직접 구현) */
+function sha256Hex(str) {
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  const rr = (v, a) => (v >>> a) | (v << (32 - a));
+  const bytes = [];
+  const utf8 = unescape(encodeURIComponent(String(str)));
+  for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  bytes.push(0, 0, 0, 0,
+    (bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
+
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Array(64);
+
+  for (let off = 0; off < bytes.length; off += 64) {
+    for (let i = 0; i < 16; i++) {
+      const p = off + i * 4;
+      w[i] = (bytes[p] << 24) | (bytes[p + 1] << 16) | (bytes[p + 2] << 8) | bytes[p + 3];
+    }
+    for (let i = 16; i < 64; i++) {
+      const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0;
+      d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+    h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7]
+    .map(x => ('00000000' + (x >>> 0).toString(16)).slice(-8)).join('');
+}
+
+function gatePassed() {
+  try { return localStorage.getItem(GATE_KEY) === GATE_HASH; } catch (e) { return false; }
+}
+
+function gateOpen() {
+  document.documentElement.classList.add('unlocked');
+  const gate = $('#gate');
+  if (gate) gate.setAttribute('hidden', 'hidden');
+}
+
+function bindGate() {
+  const form = $('#gateForm');
+  const input = $('#gateInput');
+  const msg = $('#gateMsg');
+  if (!form || !input) return;
+  let tries = 0;
+
+  setTimeout(() => { try { input.focus(); } catch (e) { /* 무시 */ } }, 250);
+
+  input.addEventListener('input', () => {
+    if (msg && msg.textContent) { msg.textContent = ''; msg.className = 'gate-msg'; }
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const pw = (input.value || '').trim().toLowerCase();
+    if (!pw) {
+      msg.textContent = '암호를 입력해 주세요.';
+      msg.className = 'gate-msg err';
+      input.focus();
+      return;
+    }
+    if (sha256Hex(GATE_SALT + pw) === GATE_HASH) {
+      try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch (e2) { /* 저장 못 해도 이번 방문은 열림 */ }
+      input.value = '';
+      msg.textContent = '들어갑니다…';
+      msg.className = 'gate-msg ok';
+      gateOpen();
+      boot();
+      return;
+    }
+    tries += 1;
+    msg.textContent = tries >= 3
+      ? '암호가 맞지 않아요. 가족에게 다시 확인해 보세요.'
+      : '암호가 맞지 않아요. 다시 입력해 주세요.';
+    msg.className = 'gate-msg err';
+    const card = $('.gate-card');
+    if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+    input.value = '';
+    input.focus();
+  });
+}
+
 /* ───────── 시작 ───────── */
 
 function init() {
@@ -921,4 +1039,17 @@ function init() {
   if (firstVisit) toast('회의실 발신에서 내 이름(엄마·아빠·동생)을 먼저 골라 주세요');
 }
 
-init();
+function boot() {
+  if (boot.done) return;
+  boot.done = true;
+  init();
+}
+
+if (gatePassed()) {
+  gateOpen();
+  boot();
+} else {
+  // 앞선 방문 흔적이 남아 있어도 해시가 다르면 다시 잠근다.
+  document.documentElement.classList.remove('unlocked');
+  bindGate();
+}

@@ -1390,3 +1390,95 @@ main { flex: 1; }
   .room-label { font-size: 11px; padding: 5px 9px; }
   .badge { font-size: 10.5px; padding: 6px 9px; }
 }
+
+/* ───────── 입장 잠금 ───────── */
+
+html:not(.unlocked) body { overflow: hidden; }
+html:not(.unlocked) .app { visibility: hidden; }
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(700px 420px at 50% 0%, #FBF1DF 0%, rgba(251, 241, 223, 0) 72%),
+    var(--page);
+}
+html:not(.unlocked) .gate { display: flex; }
+
+.gate-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 28px 22px 20px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+.gate-card.shake { animation: gate-shake .32s ease-in-out; }
+
+@keyframes gate-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+}
+
+.gate-emoji { font-size: 34px; line-height: 1; margin-bottom: 10px; }
+.gate-card h2 {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--brown-900);
+  line-height: 1.4;
+}
+.gate-sub {
+  margin: 8px 0 16px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  line-height: 1.55;
+}
+.gate-input {
+  width: 100%;
+  padding: 13px 14px;
+  font-size: 16px;
+  letter-spacing: .12em;
+  text-align: center;
+  color: var(--brown-900);
+  background: var(--app);
+  border: 1px solid var(--brown-300);
+  border-radius: 14px;
+  outline: none;
+}
+.gate-input:focus { border-color: var(--brown-500); box-shadow: 0 0 0 3px rgba(169, 123, 78, .16); }
+.gate-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #FFF8EA;
+  background: var(--cream-grad);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(108, 68, 35, .22);
+}
+.gate-btn:active { transform: translateY(1px); }
+.gate-msg {
+  min-height: 17px;
+  margin: 10px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-faint);
+}
+.gate-msg.err { color: #B4483A; }
+.gate-msg.ok { color: var(--green); }
+.gate-foot {
+  margin: 14px 0 0;
+  font-size: 11px;
+  color: var(--text-faint);
+}

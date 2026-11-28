@@ -9,9 +9,28 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="자비스 비서실">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%270.9em%27%20font-size%3D%2788%27%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=20261128i">
+<link rel="stylesheet" href="styles.css?v=20261128j">
+<script>
+/* 한 번 입장한 기기면 잠금 화면이 번쩍이지 않도록 미리 열어 둔다(실제 확인은 app.js에서 해시 비교). */
+try { if (localStorage.getItem('jarvisOffice.gate.v1')) document.documentElement.className += ' unlocked'; } catch (e) {}
+</script>
 </head>
 <body>
+
+<!-- ───────── 입장 잠금 ───────── -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <div class="gate-emoji" aria-hidden="true">🔒</div>
+    <h2 id="gateTitle">가족 비서실 입장 암호를 입력하세요</h2>
+    <p class="gate-sub">가족에게만 알려 준 암호를 넣으면 열려요. 한 번 열면 이 기기에서는 다시 묻지 않아요.</p>
+    <input class="gate-input" id="gateInput" type="password" placeholder="입장 암호" maxlength="40"
+           aria-label="입장 암호" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button class="gate-btn" type="submit">입장</button>
+    <p class="gate-msg" id="gateMsg" role="status" aria-live="polite"></p>
+    <p class="gate-foot">👑 자비스 비서실 · 가족 공용</p>
+  </form>
+</div>
+
 <div class="app">
 
   <header class="topbar">
@@ -229,7 +248,8 @@
             <li>프로젝트: <code>jarvis-family-office</code> (Spark 무료, 결제 없음)</li>
             <li>위치: 싱가포르(asia-southeast1)</li>
             <li>주소: <code>https://jarvis-family-office-default-rtdb.asia-southeast1.firebasedatabase.app</code></li>
-            <li>데이터는 <code>/office</code> 아래에만 쓰이고, 다른 경로는 막혀 있어요.</li>
+            <li>데이터는 비밀 경로 <code>/office_fam_7x9k2m4p8q</code> 아래에만 쓰이고, 예전 <code>/office</code> 경로를 비롯한 다른 경로는 모두 막혀 있어요.</li>
+            <li>페이지를 열 때 <strong>입장 암호</strong>를 한 번 묻습니다. 맞히면 그 기기 브라우저에 기억돼 다음부터는 바로 열려요.</li>
           </ul>
           <p class="hint">관리(규칙·백업)는 Firebase 콘솔에 같은 구글 계정으로 들어가면 돼요.</p>
         </details>
@@ -239,7 +259,8 @@
         <h3 class="card-title">👨‍👩‍👦 가족 초대하기</h3>
         <ol class="steps">
           <li>가족에게 이 페이지 주소를 보내요: <strong>https://ansdiqptm-prog.github.io/</strong></li>
-          <li>각자 폰에서 링크를 열면 위에 <strong>🟢 실시간 연결</strong>이 자동으로 켜져요. 따로 가입하지 않아도 돼요.</li>
+          <li>각자 폰에서 링크를 열면 <strong>입장 암호</strong>를 한 번 묻습니다. 가족에게 따로 알려 준 암호를 넣으면 열리고, 그다음부터는 바로 열려요.</li>
+          <li>암호를 넣으면 위에 <strong>🟢 실시간 연결</strong>이 자동으로 켜져요. 따로 가입하지 않아도 돼요.</li>
           <li>회의실에서 아래 <strong>발신</strong> 칩을 자기 이름(엄마 · 아빠 · 동생)으로 고르고 말해요.</li>
           <li>대장님(야베스)은 👑 야베스로 말하고, 필요한 비서를 <strong>@이름</strong>으로 불러요.</li>
         </ol>
@@ -271,6 +292,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><p style="padding:20px;text-align:center">이 페이지는 자바스크립트가 필요해요.</p></noscript>
-<script src="app.js?v=20261128i"></script>
+<script src="app.js?v=20261128j"></script>
 </body>
 </html>
