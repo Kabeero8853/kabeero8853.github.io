@@ -340,7 +340,7 @@ function renderChat() {
 
 function updateSyncNote() {
   $('#syncNote').textContent = state.connected && dbBase()
-    ? '실시간 연결 · 같은 DB를 쓰는 피클과 함께 보여요'
+    ? '실시간 연결 · 가족 모두와 함께 보여요'
     : '로컬 모드 · 이 기기에만 저장돼요';
 }
 
@@ -878,6 +878,7 @@ function bind() {
 /* ───────── 시작 ───────── */
 
 function init() {
+  const firstVisit = !localStorage.getItem(STORE_KEY);
   load();
   applyMapUI();
   renderSenders();
@@ -895,11 +896,13 @@ function init() {
 
   $('#dbUrl').value = state.config.dbUrl || '';
   if (state.config.dbUrl) {
-    setConnected(false, '저장된 주소로 연결을 확인하는 중…', '');
+    setConnected(false, '가족 비서실에 연결하는 중…', '');
     connectDb({ manual: false });
   } else {
-    setConnected(false, '아직 연결되지 않았어요. 주소를 넣으면 다른 피클과 실시간으로 같이 써요.', '');
+    setConnected(false, '아직 연결되지 않았어요. 주소를 넣으면 가족과 실시간으로 같이 써요.', '');
   }
+
+  if (firstVisit) toast('회의실 발신에서 내 이름(엄마·아빠·동생)을 먼저 골라 주세요');
 }
 
 init();
