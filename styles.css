@@ -710,6 +710,9 @@ main { flex: 1; }
 }
 
 .avatar.a-yabes  { background: linear-gradient(155deg, #FDE6B8, #F6D089); color: #6B4A17; }
+.avatar.a-mom    { background: linear-gradient(155deg, #FADDE4, #F3BFCB); }
+.avatar.a-dad    { background: linear-gradient(155deg, #DBEADF, #BEDCC9); }
+.avatar.a-bro    { background: linear-gradient(155deg, #DCE6F5, #BFD2EC); }
 .avatar.a-jarvis { background: linear-gradient(155deg, #FBD9E1, #F5BECD); color: #8A4356; }
 .avatar.a-trial  { background: linear-gradient(155deg, #FCE6D2, #F7D3B3); }
 .avatar.a-gift   { background: linear-gradient(155deg, #FBE3E6, #F7CBD2); }

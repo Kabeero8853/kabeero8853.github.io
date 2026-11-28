@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>👑 자비스 비서실 · 야베스님 전용</title>
-<meta name="description" content="야베스님 전용 합동 비서실 — 오피스 맵, 회의실, 작업실, 비서현황, 메모">
+<title>👑 자비스 비서실 · 가족 공용</title>
+<meta name="description" content="가족 합동 비서실 — 오피스 맵, 회의실, 작업실, 비서현황, 메모 (야베스님이 총괄)">
 <meta name="theme-color" content="#F7EDDC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="자비스 비서실">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%270.9em%27%20font-size%3D%2788%27%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=20261128e">
+<link rel="stylesheet" href="styles.css?v=20261128f">
 </head>
 <body>
 <div class="app">
@@ -19,7 +19,7 @@
       <span class="crown" aria-hidden="true">👑</span>
       <div class="brand-text">
         <h1>자비스 비서실</h1>
-        <p class="owner"><span class="owner-dot" aria-hidden="true"></span>야베스님 전용</p>
+        <p class="owner"><span class="owner-dot" aria-hidden="true"></span>가족 공용 · 야베스님이 총괄</p>
       </div>
     </div>
     <button class="badge" id="connBadge" type="button" title="AI한도 &amp; 연결 설정 열기">로컬 모드</button>
@@ -41,7 +41,7 @@
       <div class="hero">
         <span class="hero-tag">🏰 자비스 비서실 본부</span>
         <h2>대장님, 비서 4명이 대기 중이에요</h2>
-        <p>방을 눌러 들어가 보세요. 방마다 비서들이 일하고 있어요.</p>
+        <p>방을 눌러 들어가 보세요. 엄마·아빠·동생도 같은 링크로 함께 쓸 수 있어요.</p>
       </div>
 
       <div class="map-controls">
@@ -181,7 +181,7 @@
     <section class="panel hidden" id="panel-status" role="tabpanel" aria-labelledby="tab-status">
       <div class="section-head">
         <h2>비서현황</h2>
-        <span class="count">5명</span>
+        <span class="count">8명</span>
       </div>
       <p class="section-sub">각 비서를 누르면 그 이름으로 회의실에 말을 걸 수 있어요.</p>
       <div class="staff-list" id="staffList"></div>
@@ -212,10 +212,10 @@
 
       <div class="card">
         <h3 class="card-title">🔗 실시간 연결 (무료 Firebase)</h3>
-        <p class="card-copy">DB 주소를 넣으면 회의실 대화가 다른 피클과 실시간으로 같이 보여요. 안 넣으면 이 기기에만 저장되는 <strong>로컬 모드</strong>로 동작해요.</p>
+        <p class="card-copy">가족 비서실 DB가 이미 연결되어 있어요. 링크만 열면 바로 <strong>실시간 연결</strong>로 동작하고, 가족 모두가 같은 대화를 봐요.</p>
 
         <label class="field-label" for="dbUrl">Realtime Database 주소</label>
-        <input class="text-input" type="url" id="dbUrl" placeholder="https://내프로젝트-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false">
+        <input class="text-input" type="url" id="dbUrl" placeholder="https://jarvis-family-office-default-rtdb.asia-southeast1.firebasedatabase.app" autocomplete="off" spellcheck="false">
         <div class="btn-row">
           <button class="primary-btn" type="button" id="saveDbBtn">저장</button>
           <button class="ghost-btn" type="button" id="testDbBtn">연결 테스트</button>
@@ -224,35 +224,26 @@
         <p class="conn-msg" id="connMsg">아직 연결되지 않았어요.</p>
 
         <details class="how">
-          <summary>처음 설정하는 방법 (5분)</summary>
-          <ol>
-            <li>console.firebase.google.com 접속 → <strong>프로젝트 만들기</strong> (구글 계정, 무료)</li>
-            <li>왼쪽 메뉴 <strong>빌드 → Realtime Database</strong> → 데이터베이스 만들기 → 위치 선택 → <strong>테스트 모드</strong>로 시작</li>
-            <li>위에 뜨는 주소(<code>https://...-default-rtdb.firebaseio.com</code>)를 복사해 이 칸에 붙여넣고 <strong>저장</strong></li>
-            <li>규칙은 아래처럼 두면 링크를 아는 사람만 쓸 수 있어요. (테스트 모드는 30일 뒤 만료)</li>
-          </ol>
-          <pre id="rulesBox">{
-  "rules": {
-    "office": {
-      ".read": true,
-      ".write": true
-    }
-  }
-}</pre>
-          <button class="ghost-btn small" type="button" id="copyRules">규칙 복사</button>
-          <p class="hint">주소를 아는 사람은 누구나 읽고 쓸 수 있으니, 공개 게시물에는 주소를 올리지 마세요.</p>
+          <summary>지금 연결된 DB 정보</summary>
+          <ul class="steps">
+            <li>프로젝트: <code>jarvis-family-office</code> (Spark 무료, 결제 없음)</li>
+            <li>위치: 싱가포르(asia-southeast1)</li>
+            <li>주소: <code>https://jarvis-family-office-default-rtdb.asia-southeast1.firebasedatabase.app</code></li>
+            <li>데이터는 <code>/office</code> 아래에만 쓰이고, 다른 경로는 막혀 있어요.</li>
+          </ul>
+          <p class="hint">관리(규칙·백업)는 console.firebase.google.com 에 ansdiqptm@gmail.com 으로 들어가면 돼요.</p>
         </details>
       </div>
 
       <div class="card">
-        <h3 class="card-title">👥 다른 피클 초대하기</h3>
+        <h3 class="card-title">👨‍👩‍👦 가족 초대하기</h3>
         <ol class="steps">
-          <li>같이 쓸 사람(또는 서브폰) 번호를 <strong>핸드폰 연락처에 저장</strong>하고, 피클 앱에서 서로 <strong>공개 범위</strong>를 열어요.</li>
-          <li>내 피클에게 <em>"OO님 피클도 비서실에 불러 줘"</em>라고 말해요.</li>
-          <li>내 피클이 상대 피클에게 이 페이지 주소와 <strong>DB 주소</strong>를 전해 주고, 상대가 "수락"하면 같은 비서실을 쓰게 돼요.</li>
-          <li>서로 다른 이름으로 말해도 <strong>@멘션</strong>으로 부르면 한 방에서 같이 일해요.</li>
+          <li>가족에게 이 페이지 주소를 보내요: <strong>https://ansdiqptm-prog.github.io/</strong></li>
+          <li>각자 폰에서 링크를 열면 위에 <strong>🟢 실시간 연결</strong>이 자동으로 켜져요. 따로 가입하지 않아도 돼요.</li>
+          <li>회의실에서 아래 <strong>발신</strong> 칩을 자기 이름(엄마 · 아빠 · 동생)으로 고르고 말해요.</li>
+          <li>대장님(야베스)은 👑 야베스로 말하고, 필요한 비서를 <strong>@이름</strong>으로 불러요.</li>
         </ol>
-        <p class="hint">이 페이지는 GitHub Pages에 올려 두면 링크 하나로 어디서든 열 수 있어요.</p>
+        <p class="hint">같은 링크를 아는 사람은 대화를 보고 쓸 수 있어요. 공개 게시물에는 링크를 올리지 마세요.</p>
       </div>
     </section>
 
@@ -274,12 +265,12 @@
 
   </main>
 
-  <footer class="foot">👑 자비스 비서실 · 야베스님 전용</footer>
+  <footer class="foot">👑 자비스 비서실 · 가족 공용</footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><p style="padding:20px;text-align:center">이 페이지는 자바스크립트가 필요해요.</p></noscript>
-<script src="app.js?v=20261128e"></script>
+<script src="app.js?v=20261128f"></script>
 </body>
 </html>

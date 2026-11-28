@@ -7,8 +7,14 @@
 
 /* ───────── 기본 데이터 ───────── */
 
+/* 가족 비서실이 함께 쓰는 기본 DB — 링크만 열면 자동으로 연결됩니다. */
+const DEFAULT_DB_URL = 'https://jarvis-family-office-default-rtdb.asia-southeast1.firebasedatabase.app';
+
 const SENDERS = [
-  { id: 'yabes',  name: '야베스',    short: '야베스', emoji: '👑', role: '대장님',   me: true },
+  { id: 'yabes',  name: '야베스',    short: '야베스', emoji: '👑', role: '대장님',   human: true },
+  { id: 'mom',    name: '엄마',      short: '엄마',   emoji: '🌷', role: '가족',     human: true },
+  { id: 'dad',    name: '아빠',      short: '아빠',   emoji: '🌳', role: '가족',     human: true },
+  { id: 'bro',    name: '동생',      short: '동생',   emoji: '🐣', role: '가족',     human: true },
   { id: 'jarvis', name: '자비스',    short: '자비스', emoji: 'ㅈ', role: '메인 비서' },
   { id: 'trial',  name: '체험단비서', short: '체험단', emoji: '🛍️', role: '체험단' },
   { id: 'gift',   name: '경품비서',   short: '경품',   emoji: '🎁', role: '경품' },
@@ -25,6 +31,18 @@ const ROOMS = {
 };
 
 const STAFF = [
+  {
+    id: 'mom',  name: '엄마', emoji: '🌷', role: '가족', state: '대기 중', cls: '',
+    note: '가족 대화방에서 이야기하고, 궁금한 건 자비스에게 물어봐요.'
+  },
+  {
+    id: 'dad',  name: '아빠', emoji: '🌳', role: '가족', state: '대기 중', cls: '',
+    note: '가족 대화방에서 이야기하고, 궁금한 건 자비스에게 물어봐요.'
+  },
+  {
+    id: 'bro',  name: '동생', emoji: '🐣', role: '가족', state: '대기 중', cls: '',
+    note: '가족 대화방에서 이야기하고, 궁금한 건 자비스에게 물어봐요.'
+  },
   { id: 'jarvis', name: '자비스',     emoji: 'ㅈ', role: '메인 비서', state: '대기 중', cls: '',
     note: '일 지휘 · 보고 · 일정 관리. 비서실 전체를 봐요.' },
   { id: 'trial',  name: '체험단비서', emoji: '🛍️', role: '체험단', state: '작업 중', cls: 'busy',
@@ -55,7 +73,8 @@ const SEED_TASKS = [
 const WELCOME = {
   command: [
     { sender: 'jarvis', text: '대장님, 비서실 문 열었어요. @체험단비서 처럼 이름을 부르면 그 비서가 바로 달려갑니다.', off: 6 },
-    { sender: 'jarvis', text: '오늘 일은 작업실에 모아 뒀고, DB를 연결하면 이 대화를 다른 피클과 같이 볼 수 있어요.', off: 5 }
+    { sender: 'jarvis', text: '가족은 이 링크만 열면 돼요. 아래 발신에서 자기 이름(엄마·아빠·동생)을 고르면 그 이름으로 말합니다.', off: 5 },
+    { sender: 'jarvis', text: '오늘 일은 작업실에 모아 뒀고, DB가 연결돼 있어서 가족 모두가 같은 대화를 실시간으로 봐요.', off: 4 }
   ],
   meeting: [
     { sender: 'jarvis', text: '대회의실이에요. 큰일은 여기 앉아서 같이 정해요.', off: 8 }
@@ -92,6 +111,7 @@ function safeParse(raw, fallback) {
 function load() {
   const saved = safeParse(localStorage.getItem(STORE_KEY), {});
   if (saved.config && typeof saved.config.dbUrl === 'string') state.config.dbUrl = saved.config.dbUrl;
+  if (!state.config.dbUrl) state.config.dbUrl = DEFAULT_DB_URL;
   if (saved.ui) Object.assign(state.ui, saved.ui);
   if (Array.isArray(saved.tasks) && saved.tasks.length) state.tasks = saved.tasks;
   else state.tasks = SEED_TASKS.map(t => Object.assign({}, t, { tags: t.tags.slice() }));
@@ -251,7 +271,7 @@ function renderSenders() {
   first.textContent = '@all';
   first.dataset.mention = '@all';
   mBox.appendChild(first);
-  SENDERS.filter(s => s.id !== 'yabes').forEach(s => {
+  SENDERS.forEach(s => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'mention-chip';
@@ -263,7 +283,8 @@ function renderSenders() {
 
 function messageEl(m) {
   const wrap = document.createElement('div');
-  const me = m.sender === 'yabes';
+  const meSender = SENDER_BY_ID[state.ui.sender];
+  const me = m.sender === state.ui.sender && !!(meSender && meSender.human);
   wrap.className = 'msg' + (me ? ' me' : '') + (m.sender === 'jarvis' ? ' jarvis' : '');
 
   const sender = SENDER_BY_ID[m.sender] || { emoji: '🙂', name: m.name || '알 수 없음', role: '' };
@@ -846,21 +867,6 @@ function bind() {
     stopLive();
     setConnected(false, '연결을 해제했어요. 로컬 모드로 저장됩니다.', '');
     toast('연결 해제');
-  });
-
-  $('#copyRules').addEventListener('click', async () => {
-    const text = $('#rulesBox').textContent;
-    try {
-      await navigator.clipboard.writeText(text);
-      toast('규칙을 복사했어요');
-    } catch (e) {
-      const range = document.createRange();
-      range.selectNodeContents($('#rulesBox'));
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-      toast('복사가 안 되면 길게 눌러 복사해 주세요');
-    }
   });
 
   // 다른 탭/화면으로 돌아왔을 때 새로 읽기
