@@ -13,6 +13,9 @@
 | `app.js` | 탭 전환, 채팅, 작업·메모 저장, Firebase 실시간 연결 |
 | `assets/office-map.png` | 클레이 3D 오피스 맵 원본 이미지 |
 | `assets/office-map.jpg` | 같은 이미지의 웹용(용량 절반 이하) — 페이지가 실제로 불러오는 파일 |
+| `assets/jarvis-avatar.png` | 자비스 프로필 캐릭터(핑크 클레이 마스코트) 원본 512px |
+| `assets/jarvis-avatar.jpg` | 같은 캐릭터의 웹용 — 말풍선·비서현황·오피스 맵 아바타가 불러오는 파일 |
+| `assets/jarvis-avatar-chip.png` | 발신·멘션 칩용 얼굴 클로즈업 축소판(96px) |
 
 ## 쓰는 법
 
