@@ -32,6 +32,23 @@ const SENDER_BY_ID = SENDERS.reduce((acc, s) => { acc[s.id] = s; return acc; }, 
 /* 프로필 사진을 쓰는 비서 — 초성·이모지 글자 대신 이 이미지가 원형 칸에 들어갑니다. */
 const AVATARS = SENDERS.reduce((acc, s) => { if (s.avatar) acc[s.id] = s.avatar; return acc; }, {});
 
+/* 작은 칩용은 얼굴이 더 크게 보이는 컷을 따로 씁니다. */
+const CHIP_AVATARS = { jarvis: 'assets/jarvis-avatar-chip.png' };
+
+function chipAvatarImg(id) {
+  const src = CHIP_AVATARS[id];
+  if (!src) return null;
+  const img = document.createElement('img');
+  img.className = 'chip-avatar';
+  img.src = src;
+  img.alt = '';
+  img.width = 18;
+  img.height = 18;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  return img;
+}
+
 function paintAvatar(el, id, emoji) {
   const src = AVATARS[id];
   el.textContent = '';
@@ -284,16 +301,10 @@ function renderSenders() {
     b.type = 'button';
     b.className = 'sender-chip' + (s.id === state.ui.sender ? ' active' : '');
     b.dataset.sender = s.id;
-    const src = AVATARS[s.id];
+    const src = CHIP_AVATARS[s.id];
     if (src) {
       b.classList.add('has-avatar');
-      const img = document.createElement('img');
-      img.className = 'chip-avatar';
-      img.src = src;
-      img.alt = '';
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      b.appendChild(img);
+      b.appendChild(chipAvatarImg(s.id));
       const label = document.createElement('span');
       label.textContent = s.short || s.name;
       b.appendChild(label);
@@ -316,16 +327,10 @@ function renderSenders() {
     b.type = 'button';
     b.className = 'mention-chip';
     b.dataset.mention = '@' + s.name;
-    const src = AVATARS[s.id];
+    const src = CHIP_AVATARS[s.id];
     if (src) {
       b.classList.add('has-avatar');
-      const img = document.createElement('img');
-      img.className = 'chip-avatar';
-      img.src = src;
-      img.alt = '';
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      b.appendChild(img);
+      b.appendChild(chipAvatarImg(s.id));
       const label = document.createElement('span');
       label.textContent = '@' + s.name;
       b.appendChild(label);

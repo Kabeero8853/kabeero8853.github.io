@@ -859,9 +859,9 @@ main { flex: 1; }
 
 /* 발신·멘션 칩 앞의 작은 원형 프로필 사진 */
 .chip-avatar {
-  width: 15px;
-  height: 15px;
-  flex: 0 0 15px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
   border-radius: 50%;
   object-fit: cover;
   display: block;
