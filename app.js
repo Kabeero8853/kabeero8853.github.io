@@ -362,7 +362,7 @@ async function sendMessage(text) {
   const box = $('#messages');
   box.scrollTop = box.scrollHeight;
 
-  if (!(state.connected && dbBase())) {
+  if (!(dbBase())) {
     saveChat();
     return;
   }
@@ -379,6 +379,10 @@ async function sendMessage(text) {
     state.chat[room] = (state.chat[room] || []).map(m => (m.id === tempId && key) ? Object.assign({}, m, { id: key }) : m);
     renderChat();
     saveChat();
+    if (!state.connected) {
+      setConnected(true, '연결됐어요! 가족 모두가 같은 대화를 봐요.', 'ok');
+      startLive(room);
+    }
   } catch (e) {
     state.chat[room] = (state.chat[room] || []).filter(m => m.id !== tempId);
     renderChat();
@@ -424,7 +428,7 @@ function setConnected(on, message, kind) {
 
 async function checkDb(base) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 9000);
+  const timer = setTimeout(() => ctrl.abort(), 14000);
   try {
     const res = await fetch(base + '/office/ping.json', {
       method: 'PUT',
@@ -457,6 +461,7 @@ function connErrorText(e) {
 
 async function connectDb(opts) {
   const manual = !!(opts && opts.manual);
+  const quiet = !!(opts && opts.quiet);
   const base = dbBase();
   if (!base) {
     setConnected(false, '아직 연결되지 않았어요.', '');
@@ -470,9 +475,20 @@ async function connectDb(opts) {
     if (manual) toast('실시간 연결 완료');
     return true;
   }
+  if (quiet) {
+    setConnected(false, '연결 확인 중… 잠시만요.', '');
+    return false;
+  }
   setConnected(false, connErrorText(result.error), 'err');
   if (manual) toast('연결하지 못했어요');
   return false;
+}
+
+/* 첫 연결이 느릴 때(모바일 첫 로딩·전파 지연) 저절로 몇 번 더 시도한다. */
+function autoConnect(attempt) {
+  connectDb({ manual: false, quiet: attempt < 2 }).then(ok => {
+    if (!ok && attempt < 2) setTimeout(() => autoConnect(attempt + 1), 4000);
+  });
 }
 
 let es = null;
@@ -491,7 +507,7 @@ function startPolling(room) {
 
 function startLive(room) {
   stopLive();
-  if (!(state.connected && dbBase())) return;
+  if (!dbBase()) return;
   const url = dbBase() + '/office/rooms/' + room + '.json';
   try {
     if (typeof EventSource === 'undefined') { startPolling(room); return; }
@@ -556,7 +572,7 @@ function mergeServer(room, data) {
 }
 
 async function fetchRoom(room) {
-  if (!(state.connected && dbBase())) return;
+  if (!dbBase()) return;
   try {
     const res = await fbFetch('/office/rooms/' + room + '.json');
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -897,7 +913,7 @@ function init() {
   $('#dbUrl').value = state.config.dbUrl || '';
   if (state.config.dbUrl) {
     setConnected(false, '가족 비서실에 연결하는 중…', '');
-    connectDb({ manual: false });
+    autoConnect(0);
   } else {
     setConnected(false, '아직 연결되지 않았어요. 주소를 넣으면 가족과 실시간으로 같이 써요.', '');
   }
